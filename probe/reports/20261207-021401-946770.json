@@ -1,0 +1,149 @@
+{
+  "errors": [],
+  "keys": [],
+  "playback": [
+    {
+      "event": "waiting",
+      "time": 0,
+      "width": 0,
+      "height": 0,
+      "error": null
+    },
+    {
+      "event": "loadedmetadata",
+      "time": 0,
+      "width": 640,
+      "height": 360,
+      "error": null
+    },
+    {
+      "event": "canplay",
+      "time": 0,
+      "width": 640,
+      "height": 360,
+      "error": null
+    },
+    {
+      "event": "playing",
+      "time": 0,
+      "width": 640,
+      "height": 360,
+      "error": null
+    },
+    {
+      "event": "stalled",
+      "time": 3.11,
+      "width": 640,
+      "height": 360,
+      "error": null
+    },
+    {
+      "event": "pause",
+      "time": 5,
+      "width": 640,
+      "height": 360,
+      "error": null
+    },
+    {
+      "event": "ended",
+      "time": 5,
+      "width": 640,
+      "height": 360,
+      "error": null
+    }
+  ],
+  "system": {
+    "userAgent": "Mozilla/5.0 (iPad; CPU OS 5_1 like Mac OS X; en-us) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3",
+    "platform": "Linux armv7l",
+    "language": "en",
+    "screen": [
+      1920,
+      1080
+    ],
+    "viewport": [
+      1280,
+      720
+    ],
+    "pixelRatio": 1.5
+  },
+  "syntax": {
+    "es5": true,
+    "letConst": false,
+    "arrow": true,
+    "optionalChaining": false,
+    "async": false
+  },
+  "apis": {
+    "Promise": "function",
+    "fetch": "function",
+    "WebAssembly": "undefined",
+    "WebSocket": "function",
+    "MediaSource": "function",
+    "MediaKeys": "undefined",
+    "indexedDB": "object",
+    "localStorage": "object",
+    "XMLHttpRequest": "function",
+    "URL": "function",
+    "TextDecoder": "function",
+    "AbortController": "undefined",
+    "Hisense": "object",
+    "hisense": "undefined",
+    "VIDAA": "undefined",
+    "vidaa": "undefined",
+    "HBBTV": "undefined",
+    "oipfObjectFactory": "object",
+    "opera": "object"
+  },
+  "storage": "ok",
+  "webgl": false,
+  "media": {
+    "video/mp4; codecs=\"avc1.42E01E, mp4a.40.2\"": {
+      "native": "probably",
+      "mse": true
+    },
+    "video/mp4; codecs=\"avc1.640028\"": {
+      "native": "probably",
+      "mse": true
+    },
+    "video/mp4; codecs=\"hvc1.1.6.L93.B0\"": {
+      "native": "probably",
+      "mse": false
+    },
+    "video/webm; codecs=\"vp8, vorbis\"": {
+      "native": "no claim",
+      "mse": false
+    },
+    "video/webm; codecs=\"vp9\"": {
+      "native": "no claim",
+      "mse": false
+    },
+    "video/mp4; codecs=\"av01.0.05M.08\"": {
+      "native": "probably",
+      "mse": false
+    },
+    "audio/mp4; codecs=\"mp4a.40.2\"": {
+      "native": "probably",
+      "mse": true
+    },
+    "audio/mp4; codecs=\"ac-3\"": {
+      "native": "probably",
+      "mse": false
+    },
+    "audio/mp4; codecs=\"ec-3\"": {
+      "native": "probably",
+      "mse": false
+    },
+    "audio/webm; codecs=\"opus\"": {
+      "native": "no claim",
+      "mse": false
+    },
+    "application/vnd.apple.mpegurl": {
+      "native": "maybe",
+      "mse": false
+    },
+    "application/dash+xml": {
+      "native": "maybe",
+      "mse": false
+    }
+  }
+}

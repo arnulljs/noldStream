@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noldStream Compatibility</title><link rel="stylesheet" href="css/app.css"></head>
+<body><main>
+<h1>noldStream Compatibility</h1>
+<p>Test this host over HTTPS. For cross-origin checks, enter URLs you are authorized to access.</p>
+<button id="local" class="line">Test same-origin JSON and storage</button>
+<label class="field">Cross-origin JSON URL<br><input id="json-url" type="url"></label>
+<button id="remote" class="line">Test JSON and CORS</button>
+<label class="field">Direct MP4 or HLS URL<br><input id="media-url" type="url"></label>
+<button id="play" class="line">Test native video</button>
+<video id="video" style="width:100%;max-width:640px;background:#000" controls preload="none"></video>
+<p id="log" role="status"></p>
+<script src="js/compatibility.js"></script>
+</main></body></html>

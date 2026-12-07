@@ -1,0 +1,801 @@
+{
+  "version": "0.2",
+  "system": {
+    "ua": "Mozilla/5.0 (iPad; CPU OS 5_1 like Mac OS X; en-us) AppleWebKit/534.46 (KHTML, like Gecko) Version/5.1 Mobile/9B176 Safari/7534.48.3",
+    "platform": "Linux armv7l",
+    "screen": [
+      1920,
+      1080
+    ],
+    "viewport": [
+      1280,
+      720
+    ]
+  },
+  "apis": {
+    "Promise": "function",
+    "fetch": "function",
+    "WebAssembly": "undefined",
+    "MediaSource": "function",
+    "MediaKeys": "undefined",
+    "WebSocket": "function",
+    "AbortController": "undefined",
+    "indexedDB": "object",
+    "localStorage": "object"
+  },
+  "syntax": {
+    "let": false,
+    "const": true,
+    "arrow": true,
+    "async": false,
+    "optional": false
+  },
+  "native": {
+    "Hisense": [],
+    "opera": [
+      {
+        "name": "installApp",
+        "type": "function"
+      },
+      {
+        "name": "uninstallApp",
+        "type": "function"
+      },
+      {
+        "name": "getInstalledApps",
+        "type": "function"
+      }
+    ],
+    "oipfObjectFactory": [
+      {
+        "name": "createApplicationManagerObject",
+        "type": "function"
+      },
+      {
+        "name": "createCSManager",
+        "type": "function"
+      },
+      {
+        "name": "createCapabilitiesObject",
+        "type": "function"
+      },
+      {
+        "name": "createChannelConfig",
+        "type": "function"
+      },
+      {
+        "name": "createConfigurationObject",
+        "type": "function"
+      },
+      {
+        "name": "createDownloadManagerObject",
+        "type": "function"
+      },
+      {
+        "name": "createDownloadTriggerObject",
+        "type": "function"
+      },
+      {
+        "name": "createDrmAgentObject",
+        "type": "function"
+      },
+      {
+        "name": "createGatewayInfoObject",
+        "type": "function"
+      },
+      {
+        "name": "createMediaSynchroniser",
+        "type": "function"
+      },
+      {
+        "name": "createParentalControlManagerObject",
+        "type": "function"
+      },
+      {
+        "name": "createRecordingSchedulerObject",
+        "type": "function"
+      },
+      {
+        "name": "createSearchManagerObject",
+        "type": "function"
+      },
+      {
+        "name": "createVideoBroadcastObject",
+        "type": "function"
+      },
+      {
+        "name": "createVideoMpegObject",
+        "type": "function"
+      },
+      {
+        "name": "debug",
+        "type": "function"
+      },
+      {
+        "name": "isObjectSupported",
+        "type": "function"
+      }
+    ]
+  },
+  "keys": [],
+  "tests": [
+    {
+      "file": "h264-720.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 6.489,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:20:03.295Z"
+    },
+    {
+      "file": "h264-1080.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:20:28.845Z"
+    },
+    {
+      "file": "h264-1080.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0.007,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0.086,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0.086,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 6.692,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:20:32.222Z"
+    },
+    {
+      "file": "h264-4k.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0.011,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0.011,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0.011,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 7.815,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 7.945,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 7.945,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 11.359,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:20:59.567Z"
+    },
+    {
+      "file": "hevc-1080.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 4.77,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1920,
+          "height": 1080,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:21:55.773Z"
+    },
+    {
+      "file": "hevc-4k.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 11.048,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 3840,
+          "height": 2160,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:22:18.207Z"
+    },
+    {
+      "file": "ac3.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 6.478,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:22:42.151Z"
+    },
+    {
+      "file": "eac3.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 6.135,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:23:03.444Z"
+    },
+    {
+      "file": "wide.mp4",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        },
+        {
+          "event": "stalled",
+          "time": 5.856,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 12,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 12,
+          "width": 1280,
+          "height": 544,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:23:26.435Z"
+    },
+    {
+      "file": "test.m3u8",
+      "events": [
+        {
+          "event": "loadstart",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "waiting",
+          "time": 0,
+          "width": 0,
+          "height": 0,
+          "error": null
+        },
+        {
+          "event": "loadedmetadata",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "canplay",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "playing",
+          "time": 0,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "pause",
+          "time": 11.999,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        },
+        {
+          "event": "ended",
+          "time": 11.999,
+          "width": 1280,
+          "height": 720,
+          "error": null
+        }
+      ],
+      "observations": [],
+      "started": "2026-12-06T18:23:53.461Z"
+    }
+  ],
+  "errors": [],
+  "range": {
+    "status": 206,
+    "contentRange": "bytes 0-1023/8714599"
+  },
+  "mode": "Regular browser"
+}

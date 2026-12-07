@@ -1,0 +1,4 @@
+VIDAA Probe v0.2 — Linux Mint
+Install FFmpeg if needed: sudo apt install ffmpeg
+Run python3 generate.py once to generate synthetic test clips locally (4K HEVC can take several minutes and disk space). Then python3 server.py. Stop v0.1 first; same port 8765. Open http://192.168.254.119:8765/ (check current IP). Existing firewall rule should work.
+Test each clip, seek to 8s, record picture/sound observations and send report. For wide clip check white square is square and image not stretched. For subtitles enable subtitles and record whether visible. Test remote keys and select correct browser/installed app mode before sending. Reports are cumulative per page session. Reload between environments. No native API methods are invoked. Native HLS only; DASH and MSE playback not tested. Test clips are synthetic and do not prove all real-world streams work. Server is LAN-only by firewall policy, no authentication; do not expose publicly.

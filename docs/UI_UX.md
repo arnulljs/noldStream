@@ -1,0 +1,23 @@
+# noldStream visual system and performance
+
+## Visual reference
+
+StremioK informs screen organization and interaction goals. noldStream uses its own centered navigation, a cinematic stage that follows the focused title, horizontal Home shelves and a dedicated Discover route. Home uses a continuous gradient over landscape backdrops and an ambient background when landscape artwork is missing or too small. Details uses a poster beside the text and primary action. Sources pairs title context with a compact playback list and stacks these sections on narrow screens. The player uses a timeline over video. Performance, Balanced and Enhanced modes remain available.
+
+## Design direction
+Premium cinematic ten-foot streaming interface. Dark charcoal, violet/indigo gradients, rounded posters, large hero artwork, translucent glass-like panels, subtle elevation and strong visible focus. Not a generic admin dashboard. Use the noldStream wordmark. Use system sans-serif fonts, no mandatory webfont. Suggested palette: #09090F background, #15151F surface, #222231 elevated, #8B5CF6 accent, #6366F1 secondary, #F4F4F5 text. Use literal CSS values or build-time tokens, not CSS variables as baseline.
+
+## Screen design
+1280x720 logical viewport, responsive to larger/smaller screens. Home: compact left navigation, hero with title/description/play/details, horizontally navigable poster rows, continue watching. Movies/series: catalog rows with filters where advertised. Search: prominent input, native keyboard if available, optional on-screen keyboard. Details: cinematic backdrop with gradient fade, poster, title/year/description, play and favorite; episode list for series. Sources: readable provider, quality, transport and compatibility reason, selected row highlighted. Player: black canvas, translucent bottom controls, progress/time, play/pause, seek, back, subtitles/audio only when available. Settings: addons, quality, graphical mode, diagnostics, storage reset. Loading/empty/offline/error: actionable message, retry/back, no endless spinner. Use consistent focus ring and spacing. Avoid hover-only functionality. Restore focus and scroll on back.
+
+## Cheap visual effects
+Use static linear/radial gradients with solid-color fallback; use translucent rgba panels and preblurred low-resolution artwork when available, not runtime full-screen blur. JPEG/PNG baseline, SVG icons with PNG/text fallback. No mandatory CSS Grid, custom properties, backdrop-filter, object-fit, WebGL, canvas UI or WASM. Flex only with tested fallback (inline-block/explicit sizing). Use prefixed declarations where verified. Real blur only Enhanced after feature detection and profiling. Avoid animated gradients, shadows, filters, parallax, trailers, particles, continuous skeletons and decorative loops. Animate only transform/opacity where supported, never block input. Reserve poster dimensions to avoid layout shift. Keep focus visible even if transform fails.
+
+## Quality modes
+Performance: static gradients, minimal shadows, no blur/scale, instant transitions. Balanced (TV and desktop default): simulated glass, subtle glow, 1.04x focus scale, ~120ms transitions, optional limited crossfade. Enhanced: optional supported backdrop blur, 1.06x focus scale, ~180ms transitions. Same components and capabilities in all modes; persist setting. Respect reduced motion if available. Fall back to Performance if measured TV responsiveness is poor, without removing the design language.
+
+## Budgets (targets, not measured)
+Uncompressed shell <150 KB excluding artwork/media; JS <80 KB, CSS <35 KB; zero production framework dependencies. Initially 20–30 cards, 4–6 concurrent image downloads, bounded nearby rows, focus response <50ms where measurable. Use lazy image assignment without IntersectionObserver, bounded caches and image sizes, event delegation, request generation tokens, debounced search, minimal DOM updates, no continuous layout reads, no unnecessary polling. Release decoded artwork and video resources when leaving screens; suspend background catalog work during playback. Avoid excessive compositing layers and will-change. Measure shell bytes, DOM count, request count, keyboard latency and memory where tools allow. Desktop results do not guarantee TV performance.
+
+## Acceptance
+Keyboard-only access to every action; mouse also works. Test 1280x720, 1920x1080 and smaller desktop; no clipping or invisible focus. All screens remain polished with advanced CSS disabled. Test missing images, long titles, empty rows, slow network, error states, focus restoration and playback overlays. Capture desktop screenshots in all modes; actual TV check for readability, navigation latency, geometry and stutter. Do not add dependencies solely for visual effects.

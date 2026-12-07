@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>noldStream Diagnostics</title>
+<style>body{background:#161522;color:#fff;font:16px system-ui;margin:32px}input,a{color:inherit;background:#302948;padding:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>noldStream Diagnostics</h1>
+<label>Filter <input id="filter" placeholder="Session, event or route"></label>
+<label><input id="streams" type="checkbox"> Stream inspection only</label>
+<a href="/api/dev/sessions" download="noldStream-diagnostics.json">Export JSON</a>
+<p id="summary"></p><pre id="events"></pre>
+<script>
+const filter = document.getElementById('filter');
+const streams = document.getElementById('streams');
+let records = [];
+function render() {
+  const sessions = new Set(records.map(row => row.session));
+  document.getElementById('summary').textContent = sessions.size + ' sessions · ' + records.length + ' events';
+  const query = filter.value.toLowerCase();
+  document.getElementById('events').textContent = records.slice().reverse().filter(row =>
+    !streams.checked || ['addon-request', 'play-attempt', 'media'].includes(row.event.kind)
+  ).map(row =>
+    new Date(row.received * 1000).toLocaleTimeString() + '  ' + row.session + '  ' +
+    row.event.kind + '  ' + JSON.stringify(row.event.data)
+  ).filter(line => line.toLowerCase().includes(query)).slice(0, 150).join('\n');
+}
+async function poll() {
+  try {
+    const response = await fetch('/api/dev/sessions', { cache: 'no-store' });
+    if (!response.ok) throw Error(response.status);
+    records = await response.json();
+    render();
+  } catch (error) {
+    document.getElementById('summary').textContent = 'Waiting for diagnostics server';
+  }
+  setTimeout(poll, 2000);
+}
+filter.oninput = render;
+streams.onchange = render;
+poll();
+</script></html>

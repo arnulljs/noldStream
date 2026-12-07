@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIDAA Probe</title><style>body{background:#101820;color:#eee;font:22px Arial;padding:30px}button{font-size:24px;padding:12px;margin:8px}button:focus{outline:4px solid #5cf}pre{white-space:pre-wrap;word-wrap:break-word;font-size:18px}video{width:480px;max-width:100%}</style></head><body><h1>VIDAA Probe</h1><p id="status">HTML loaded. Waiting for JavaScript...</p><button id="send">Send report</button><button id="play">Test local MP4</button><p>Press remote keys to record key codes. Playback test requires sample.mp4 beside this page.</p><video id="video" controls></video><pre id="out"></pre><script>
+(function(){
+var r={errors:[],keys:[],playback:[]},v=document.getElementById('video'),status=document.getElementById('status');
+function test(name,fn){try{r[name]=fn();}catch(e){r[name]='ERROR: '+e.message;}}
+function syntax(s){try{new Function(s);return true;}catch(e){return false;}}
+function show(){document.getElementById('out').textContent=JSON.stringify(r,null,2);}
+function send(){show();try{var x=new XMLHttpRequest();x.open('POST','/report',true);x.setRequestHeader('Content-Type','application/json');x.onreadystatechange=function(){if(x.readyState===4)status.textContent='Report HTTP status: '+x.status;};x.send(JSON.stringify(r));}catch(e){status.textContent=e.message;}}
+window.onerror=function(m,u,l,c){r.errors.push({message:String(m),line:l,column:c});show();};
+test('system',function(){return {userAgent:navigator.userAgent,platform:navigator.platform,language:navigator.language,screen:[screen.width,screen.height],viewport:[innerWidth,innerHeight],pixelRatio:window.devicePixelRatio};});
+test('syntax',function(){return {es5:syntax('var x=1;'),letConst:syntax('let x=1; const y=2;'),arrow:syntax('var f=()=>1;'),optionalChaining:syntax('var x={}; x?.a;'),async:syntax('async function f(){}')};});
+test('apis',function(){var a=['Promise','fetch','WebAssembly','WebSocket','MediaSource','MediaKeys','indexedDB','localStorage','XMLHttpRequest','URL','TextDecoder','AbortController','Hisense','hisense','VIDAA','vidaa','HBBTV','oipfObjectFactory','opera'],o={},i;for(i=0;i<a.length;i++){try{o[a[i]]=typeof window[a[i]];}catch(e){o[a[i]]=String(e);}}return o;});
+test('storage',function(){localStorage.setItem('vidaa_probe','ok');var a=localStorage.getItem('vidaa_probe');localStorage.removeItem('vidaa_probe');return a;});
+test('webgl',function(){var c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');return g?g.getParameter(g.VERSION):false;});
+var types=['video/mp4; codecs="avc1.42E01E, mp4a.40.2"','video/mp4; codecs="avc1.640028"','video/mp4; codecs="hvc1.1.6.L93.B0"','video/webm; codecs="vp8, vorbis"','video/webm; codecs="vp9"','video/mp4; codecs="av01.0.05M.08"','audio/mp4; codecs="mp4a.40.2"','audio/mp4; codecs="ac-3"','audio/mp4; codecs="ec-3"','audio/webm; codecs="opus"','application/vnd.apple.mpegurl','application/dash+xml'];
+test('media',function(){var o={},i,t;for(i=0;i<types.length;i++){t=types[i];o[t]={native:v.canPlayType(t)||'no claim',mse:window.MediaSource&&MediaSource.isTypeSupported?MediaSource.isTypeSupported(t):false};}return o;});
+document.addEventListener('keydown',function(e){r.keys.push({key:e.key||'',code:e.keyCode});if(r.keys.length>100)r.keys.shift();show();});
+var events=['loadedmetadata','canplay','playing','pause','ended','error','stalled','waiting'];for(var i=0;i<events.length;i++){v.addEventListener(events[i],function(e){r.playback.push({event:e.type,time:v.currentTime,width:v.videoWidth,height:v.videoHeight,error:v.error?v.error.code:null});send();});}
+document.getElementById('play').onclick=function(){v.src='sample.mp4';v.play();};document.getElementById('send').onclick=send;status.textContent='JavaScript running';send();
+})();</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>noldStream MPEG-TS diagnostics</title>
+  <style>
+    body { background:#15131f; color:#fff; font:18px sans-serif; margin:24px }
+    button,input { font:inherit; padding:7px; margin:4px }
+    button:focus,input:focus { outline:3px solid #c4a4ff }
+    video { display:block; width:560px; max-width:100%; height:235px; background:#000 }
+    pre { white-space:pre-wrap }
+    input { width:360px; max-width:85% }
+  </style>
+</head>
+<body>
+  <h1>MPEG-TS diagnostics</h1>
+  <video id="video" controls playsinline></video>
+  <div id="tests">
+    <button data-file="wide.mp4">Native MP4</button>
+    <button data-file="transport-probe.ts">Native TS</button>
+    <button data-file="transport-probe.mkv">Native MKV</button>
+    <button data-file="transport-hevc.mp4">Native HEVC</button>
+    <button data-file="transport-probe.m3u8">Native HLS</button>
+    <button data-file="transport-fragmented.mp4">Native fMP4</button>
+    <button id="mse">MSE fMP4</button>
+    <button data-mse="hevc">MSE HEVC</button>
+    <button data-mse="ac3">MSE AC-3</button>
+    <button data-mse="eac3">MSE E-AC-3</button>
+    <button id="convert">96-second TS conversion</button>
+    <button id="stop">Stop</button>
+  </div>
+  <label>Optional media URL <input type="password" id="url" autocomplete="off"></label>
+  <button id="range">Test first 564 bytes</button>
+  <button id="range-playback">Test conversion-sized range</button>
+  <button id="native-url">Test native URL</button>
+  <pre id="report" aria-live="polite"></pre>
+  <script src="optional/transport-check.js"></script>
+  <script src="optional/transport-stream.js"></script>
+</body>
+</html>
