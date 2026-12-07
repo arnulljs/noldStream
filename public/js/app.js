@@ -1101,6 +1101,7 @@
         var index = installed.length - 1;
         var addon = installed[index];
         section(addon, index);
+        if (create) create.disabled = false;
         status.textContent = 'Installed ' + addon.manifest.name + '. ' + (addon.manifest.catalogs.length ?
           'Open one of its catalogs below.' :
           'It has no catalog of its own. Open a title from another catalog to use its supported resources.');
@@ -1109,6 +1110,51 @@
       });
     }, 'add-manifest');
     view.appendChild(status);
+    var transfer = app.addonTransfer;
+    var pairing = app.node('section', 'field');
+    pairing.appendChild(app.node('h2', '', 'Transfer addons'));
+    view.appendChild(pairing);
+    if (transfer.available()) {
+      var pairingStatus = app.node('p', 'meta', route.transferNotice || '');
+      route.transferNotice = '';
+      pairingStatus.setAttribute('role', 'status');
+      var codeInput = app.node('input', 'line');
+      codeInput.type = 'text';
+      codeInput.placeholder = 'Transfer code';
+      codeInput.setAttribute('aria-label', 'Transfer code');
+      codeInput.setAttribute('autocomplete', 'off');
+      codeInput.setAttribute('spellcheck', 'false');
+      var create = action(pairing, 'Generate code', function () {
+        create.disabled = true;
+        pairingStatus.textContent = 'Generating code…';
+        transfer.create(addons.list(), function (error, code) {
+          create.disabled = false;
+          pairingStatus.textContent = error || ('Enter ' + code + ' on your TV within 5 minutes.');
+        });
+      }, 'addon-transfer-create');
+      create.disabled = !addons.list().length;
+      pairing.appendChild(codeInput);
+      var receive = action(pairing, 'Import from PC', function () {
+        receive.disabled = true;
+        pairingStatus.textContent = 'Importing addons…';
+        transfer.consume(codeInput.value, function (error, records) {
+          receive.disabled = false;
+          if (!view.contains(pairing)) return;
+          if (error) { pairingStatus.textContent = error; return; }
+          var added = addons.importRecords(records);
+          if (added === null) { pairingStatus.textContent = 'Invalid addon list.'; return; }
+          route.transferNotice = added ? ('Imported ' + added + ' addon(s).') : 'These addons are already installed.';
+          render();
+          document.getElementById('addon-transfer-import').focus();
+        });
+      }, 'addon-transfer-import');
+      codeInput.onkeydown = function (event) {
+        if ((event.keyCode || event.which) === 13 && !receive.disabled) receive.click();
+      };
+      pairing.appendChild(pairingStatus);
+    } else {
+      pairing.appendChild(app.node('p', 'meta', 'Addon transfer requires HTTPS and browser encryption support.'));
+    }
     if (route.returnToEpisodes) action(view, 'Retry episode lookup', app.back, 'retry-with-addon');
     input.onkeydown = function (event) {
       if ((event.keyCode || event.which) === 13 && !install.disabled) install.click();

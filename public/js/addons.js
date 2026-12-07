@@ -222,6 +222,26 @@
       year: string(value.releaseInfo) ? value.releaseInfo.slice(0, 30) : '',
       poster: webURL(value.poster) ? value.poster : null, addon: addon, genres: api.genres(value.genres) };
   };
+  api.importRecords = function (records) {
+    if (!Array.isArray(records) || !records.length || records.length > 100) return null;
+    var entries = [];
+    for (var i = 0; i < records.length; i++) {
+      var record = records[i];
+      if (!record || typeof record.url !== 'string' || !manifestURL(record.url) ||
+          !api.validate(record.manifest)) return null;
+      entries.push({ url: manifestURL(record.url), manifest: record.manifest });
+    }
+    var added = 0;
+    entries.forEach(function (entry) {
+      if (manifests.some(function (addon) {
+        return addon.url === entry.url || addon.manifest.id === entry.manifest.id;
+      })) return;
+      manifests.push(entry);
+      added++;
+    });
+    if (added) app.store.set('addons', manifests);
+    return added;
+  };
   api.remove = function (record) {
     manifests.splice(manifests.indexOf(record), 1);
     app.store.set('addons', manifests);
