@@ -129,3 +129,26 @@ for (const [body, expected] of [[{ streams: 'bad' }, 'Invalid stream response'],
   assert.deepEqual(result, [expected, 0, 0]);
 }
 console.log('Addon contract tests passed.');
+
+// Exercise the hosted legacy-TLS path through the same-origin managed relay.
+context.location.hostname = 'noldstream.netlify.app';
+const attempts = [];
+context.XMLHttpRequest = class {
+  open(method, url) { this.url = url; }
+  send() { attempts.push(this); }
+  complete(status, text) {
+    this.readyState = 4;
+    this.status = status;
+    this.responseText = text;
+    this.onreadystatechange();
+  }
+};
+const endpoint = 'https://addon.notorrent2.workers.dev/stream/series/tt0460649%3A1%3A1.json';
+attempts.length = 0;
+let relayError;
+requestBeforeSetupTest(endpoint, error => { relayError = error; });
+assert.match(attempts[0].url, /^\/\.netlify\/functions\/provider-relay\?kind=addon&path=/);
+assert.equal(decodeURIComponent(attempts[0].url.split('path=')[1]), '/stream/series/tt0460649%3A1%3A1.json');
+attempts[0].complete(403, '');
+assert.equal(attempts.length, 1);
+assert.match(relayError, /HTTP 403/);

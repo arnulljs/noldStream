@@ -44,7 +44,7 @@
       };
       image.onerror = function () { poster.removeChild(image); };
       poster.appendChild(image);
-      image.src = item.poster;
+      image.src = addons.artworkURL(item.poster);
     }
     button.appendChild(poster);
     button.appendChild(app.node('span', 'card-title', item.name));
@@ -80,7 +80,7 @@
       artwork.onerror = function () { artwork.hidden = true; };
       panel.appendChild(artwork);
       panel.appendChild(app.node('span', 'hero-fade'));
-      artwork.src = item.background;
+      artwork.src = addons.artworkURL(item.background);
     }
     if (item.poster) {
       panel.className += ' has-cover';
@@ -89,7 +89,7 @@
       cover.setAttribute('referrerpolicy', 'no-referrer');
       cover.onerror = function () { cover.hidden = true; panel.className = 'hero'; };
       panel.appendChild(cover);
-      cover.src = item.poster;
+      cover.src = addons.artworkURL(item.poster);
     }
     var type = item.type === 'movie' ? 'Film' : item.type === 'series' ? 'Series' : item.type;
     panel.appendChild(app.node('p', 'meta', type + (item.year ? ' · ' + item.year : '')));
@@ -593,7 +593,7 @@
       if (url === lastArtwork) return;
       lastArtwork = url;
       image.hidden = true;
-      if (url) image.src = url;
+      if (url) image.src = addons.artworkURL(url);
       else image.removeAttribute('src');
     }
     function preview(item) {
@@ -900,7 +900,7 @@
       cover.alt = '';
       cover.setAttribute('referrerpolicy', 'no-referrer');
       cover.onerror = function () { cover.hidden = true; };
-      cover.src = route.item.poster;
+      cover.src = addons.artworkURL(route.item.poster);
       context.appendChild(cover);
     }
     context.appendChild(app.node('p', 'source-kicker', 'Sources'));
@@ -1129,12 +1129,12 @@
         pairingStatus.textContent = 'Generating code…';
         transfer.create(addons.list(), function (error, code) {
           create.disabled = false;
-          pairingStatus.textContent = error || ('Enter ' + code + ' on your TV within 5 minutes.');
+          pairingStatus.textContent = error || ('Enter ' + code + ' on the receiving device within 5 minutes.');
         });
       }, 'addon-transfer-create');
       create.disabled = !addons.list().length;
       pairing.appendChild(codeInput);
-      var receive = action(pairing, 'Import from PC', function () {
+      var receive = action(pairing, 'Import by code', function () {
         receive.disabled = true;
         pairingStatus.textContent = 'Importing addons…';
         transfer.consume(codeInput.value, function (error, records) {

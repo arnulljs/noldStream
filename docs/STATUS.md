@@ -1,5 +1,71 @@
 # noldStream status
 
+## Transfer from installed TV app to browser
+
+User reports the older generic decrypt error. Its exact failure stage on VIDAA is unknown. Transfer direction is determined by which client generates the code. Updated receiver crypto preflight before single-use redemption, separated payload and key errors, and removed PC-specific instructions. Node Web Crypto with a mock transfer service passed an encrypted round trip and a failing receiver preflight with zero consume requests. ES5 and addon contract checks passed. Local change only while Netlify allowance is exhausted. The static LAN test server does not implement transfer functions.
+
+## Local browser MP4 freeze
+
+The owner observed a browser lock after pressing Play five-second MP4 at the local standalone page. The served fixture on disk has the same SHA-256 as the v0.1 sample. Port 8765 returned HTTP 200 without Content-Range for bytes=0-31. The historical v0.1 handler also used SimpleHTTPRequestHandler, so this difference alone cannot explain the lock. Reinstated the original v0.2 page, JavaScript, and measured 720p file on laptop port 8768. Its range check returned 206 with bytes 0-31/8714599. The original report recorded this 720p clip ending. The current TV result is pending. No Netlify changes.
+
+## MSE startup freeze on the test clip
+
+The physical TV persisted Test clip (MSE) — opening MediaSource. Playlist parsing completed. The previous checkpoint covered several operations through the first SourceBuffer append. Added individual stage labels and a standalone page with a static video element, native controls and no application navigation handler. Its MP4 is the exact v0.1 fixture that ended on the TV over the LAN. The selected same-origin HLS URL can also be opened from this page via a single-use sessionStorage handoff. ES5, range and addon checks and local fixture decoding passed. HTTPS MP4 playback in the installed tile is pending.
+
+## Test clip locked after play returned
+
+Owner saw Opening test clip and last persisted stage play returned. No subsequent event was recorded. Test player now reads its VOD playlist via XHR and feeds range-fetched TS segments through the optional mux.js module into MSE. The same route is selectable as Play HLS compatibility mode for same-origin relayed VOD. Supports unencrypted, continuous H.264/AAC TS with exposed byte ranges and segments up to 8 MiB. Master playlists, discontinuities and encryption are excluded. ES5, addon and media-range checks passed. The bundled muxer produced three combined fragments from the fixture, decoded by FFmpeg. Physical MSE playback and native decoder responsiveness remain unverified.
+
+## HLS startup on the physical TV
+
+The six-second hosted test clip froze. Its last persisted stage was “Test clip — calling load”. The next checkpoint before play was absent. Both the fixture and relayed HLS now assign src and call play directly from the button. Inline HLS teardown pauses, clears src and detaches the element without calling load. Device playback after this change is pending.
+
+## HLS player isolation
+
+The owner reports the app locks after pressing Play as HLS. That action now uses an inline 640×360 native video with controls and explicit src/load/play, without the cinema overlay, dynamic fitting or progress polling. The same path can play a generated six-second H.264/AAC HLS clip at optional/hls-check/sample.m3u8. Last HLS step is kept locally as a stage label without a URL. A recorded stage after restart is evidence of the last write, not proof that the next operation caused a freeze. Local FFmpeg decode, npm run check and node tests/addons.cjs passed. Native controls, actual source playback and persistence through a TV freeze remain pending.
+
+## Freeze before reaching HLS controls
+
+Owner observed the whole TV app locking up on automatic native playback. The relayed source now opens a plain button menu before creating a video element. Play as HLS receives focus. Selecting a mode opens its video from the button, and Retry retains that mode. The ES5 and addon checks passed. A Node VM simulation verified initial focus, Back, and zero video creation or timers on menu entry. Native playback after explicit selection remains unverified.
+
+## Native HLS retry on the TV
+
+TV reaches Opening video. A full production segment returned HTTP 200, 852204 bytes and TS sync bytes at offsets 0 and 188. The player now offers Play as HLS for same-origin media relay URLs. This invokes play from the button and uses a .m3u8 path like the physical probe. Device playback with this change remains pending. Production files are public/js/player.js, public/index.html and netlify.toml.
+
+## VIDAA player appears frozen after selection
+
+The owner confirms sources now load. Updated public/js/player.js to yield before opening the native stream, avoid a redundant load after assigning src, retain the startup deadline through early pause events, and expose Retry after 20 seconds without playback progress. Versioned the script in public/index.html. npm run check and node tests/addons.cjs passed. Three simulated media event sequences verified early exit, pause during startup and a stalled playback clock. Actual first frame and sustained playback on VIDAA remain unverified.
+
+## 2026-12-07 — NoTorrent playback relay
+
+Implemented and deployed two restricted Cloudflare Workers plus a Netlify same-origin function to handle the observed legacy VIDAA trust/CORS failure. The app now sends NoTorrent JSON requests to `noldstream.netlify.app`; Netlify calls the addon Worker server-to-server, then rewrites stream and HLS child URLs to its own origin. Netlify calls the media Worker server-to-server for each playlist/segment. The media Worker fetches only NoTorrent redirects and the verified `*.dramasfree.com` media host, forwards byte ranges, streams media, and rewrites HLS child URLs. Thus the TV does not navigate to `addon.notorrent2.workers.dev`, any CDN URL, or either `workers.dev` hostname. Other addons and direct playback are unchanged. No certificate checks are disabled and no signed URL is logged.
+
+Live verification: the configured series resource returned 200 with 16 streams. The production Netlify function returned a stream URL at the Netlify origin, a valid rewritten `#EXTM3U` playlist, and a bounded TS segment request returned HTTP 206, `video/mp2t`, `Content-Range: bytes 0-1023/852204`, and exactly 1,024 bytes. The production Netlify site is deploy `6b1671da80b3af461b7f4e0f`; production `index.html` and `js/addons.js` returned HTTP 200 and the deployed client contains the same-origin route. This verifies app-facing provider resolution and segment transport from a live production probe, not native TV HLS playback.
+
+`npm run check`, `node tests/addons.cjs`, `node --check` for both Workers, and `git diff --check` passed. `npm run test:browser` could not run: this environment has no `chromium` executable (`spawn chromium ENOENT`). Netlify's current streaming-function limit is 60 seconds and 20 MB per response; media bodies are streamed, and this NoTorrent route responds as separate HLS playlist/segment requests. Larger single responses or long-running non-HLS sources may be rejected by that platform limit. The television was unavailable during this change, so native HLS playback remains unverified. Cloudflare Worker sources/configuration are in `cloudflare/` and `wrangler.*.json`; unknown CDN hosts intentionally fail closed.
+
+
+## NoTorrent VIDAA certificate failure and relay block
+
+The owner reports the TV names `addon.notorrent2.workers.dev` as an untrusted certificate. Deployed `6b166b2808047fdd0ec2287e` forwards User-Agent, Origin and Referer through Netlify and removes the direct retry so the TV no longer opens the untrusted hostname after a relay refusal. The exact episode relay request still returns HTTP 403 when sent with the recorded TV User-Agent and Netlify Origin and Referer. The same request direct from the laptop returns 200 with 16 streams and wildcard CORS. Therefore this managed Netlify route cannot currently resolve the host trust error because NoTorrent refuses its upstream request. No TLS verification was bypassed.
+
+Commands passed: `npm run check`, `node tests/addons.cjs`, and `git diff --check`. The TV should now report relay HTTP 403 without opening the certificate-error page. No playable TV source is confirmed. A resolver with an upstream NoTorrent-supported host or a provider fix for its TLS certificate is needed.
+
+## NoTorrent source lookup on installed VIDAA
+
+Owner reports episodes are visible on the TV and the source request reports a network or CORS failure. From the laptop, the exact percent-encoded How I Met Your Mother S1E1 request with the recorded VIDAA browser identifier and Netlify Origin returned 200, wildcard CORS, and 16 stream records. The same resource through the deployed relay returned 403. No media URLs were opened or logged. Direct HTTPS to MetaHub previously showed a certificate error on TV. Direct NoTorrent TLS on the TV remains unconfirmed.
+
+Updated `public/js/addons.js` so the retry creates a fresh XHR and keeps both errors. `public/js/app.js` offers a public manifest connection check on a failed NoTorrent lookup. `tests/addons.cjs` verifies the fallback preserves the full episode identifier, recovers from a 403 when the direct lookup succeeds, and reports both errors on direct status zero. Ran `npm run check` (122,761 bytes), `node tests/addons.cjs`, and deployed using `npx --yes netlify-cli deploy --prod --no-build --dir <staged-public> --functions netlify/functions`. Production deploy `6b166a49cc6b6877aa7f0c91`. Next physical observation is the result of the connection check button.
+
+## Netlify provider relay for legacy TLS
+
+Changed `public/js/addons.js`, `public/js/app.js`, and `netlify/functions/provider-relay.mjs`. The hosted UI routes supported public MetaHub artwork and public NoTorrent JSON paths through the Netlify origin. The relay has fixed upstream hosts, bounded responses, a deadline, and blocks redirects. Configured manifest queries, other providers, and playback remain direct.
+
+`npm run check` and `node tests/addons.cjs` passed. Published the staged static shell and functions using `npx --yes netlify-cli deploy --prod --no-build --dir <staged-public> --functions netlify/functions` as deploy `6b16677b1a523458ed9f3e07`. The MetaHub poster and public NoTorrent manifest returned HTTP 200 via the relay. NoTorrent returned HTTP 403 directly for the sampled source lookups, and the updated relay preserves the upstream status. The media redirect path rejects relay requests. TV artwork rendering and playback remain unverified. Next, reopen the TV tile and compare artwork and provider status. Confirm the failing final media hostname with an authorized source before designing a playback route.
+
+
+The public NoTorrent probe reported “User-Agent no permitido.” Deploy `6b16682357f2eba795c22be3` forwards the genuine browser User-Agent for addon JSON. Two live source probes, using a diagnostic identifier and a desktop browser identifier, both returned HTTP 403. No successful source lookup through the relay has been verified. FMovies is outside the allowlist and its hostname is still needed.
+
 ## Addon transfer between devices
 
 The Addons page can generate and redeem a five-minute code. The browser encrypts installed addon records with AES-GCM before upload. The Netlify function stores ciphertext and uses a conditional write so only one redemption succeeds. A scheduled function cleans up expired ciphertext. Import validates manifests, skips duplicates, and uses the existing local addon store. Both devices must open the same Netlify deployment with HTTPS and Web Crypto support. Addon lists on older origins stay in those browsers' local storage.

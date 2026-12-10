@@ -41,6 +41,13 @@
     xhr.send(JSON.stringify(payload));
   }
 
+  function localTransfer() {
+    var host = location.hostname || '';
+    return location.protocol === 'http:' &&
+      (/^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host) ||
+        host === 'localhost' || host === '127.0.0.1');
+  }
+
   function prepare(code, callback, failed) {
     var subtle = window.crypto.subtle;
     subtle.digest('SHA-256', ascii('noldstream-transfer-id:' + code)).then(function (digest) {
@@ -58,6 +65,12 @@
       return !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
     },
     create: function (records, callback) {
+      if (localTransfer()) {
+        request({ action: 'create-local', records: records }, function (error, response) {
+          callback(error, response && response.code);
+        });
+        return;
+      }
       var code = hex(window.crypto.getRandomValues(new Uint8Array(10)));
       var iv = window.crypto.getRandomValues(new Uint8Array(12));
       var encoded = encodeURIComponent(JSON.stringify(records));
@@ -72,22 +85,42 @@
     },
     consume: function (entered, callback) {
       var code = entered.toLowerCase().replace(/[\s-]/g, '');
-      if (!/^[a-f0-9]{20}$/.test(code)) { callback('Enter the 20 characters shown on your PC.'); return; }
-      function failed() { callback('Could not decrypt the addon list. Generate a new code on your PC.'); }
-      prepare(code, function (subtle, id, key) {
-        request({ action: 'consume', id: id }, function (error, response) {
+      if (!/^[a-z0-9]{20}$/.test(code)) { callback('Enter the 20 characters shown on the sending device.'); return; }
+      if (localTransfer()) {
+        request({ action: 'consume-local', code: code }, function (error, response) {
           if (error) { callback(error); return; }
-          if (!response || typeof response.iv !== 'string' || typeof response.data !== 'string') {
-            failed(); return;
-          }
-          subtle.decrypt({ name: 'AES-GCM', iv: bytes(response.iv) }, key, bytes(response.data)).then(function (plain) {
-            var data = new Uint8Array(plain);
-            var encoded = '';
-            for (var i = 0; i < data.length; i++) encoded += String.fromCharCode(data[i]);
-            return JSON.parse(decodeURIComponent(encoded));
-          }).then(function (records) { callback(null, records); }, failed);
+          if (!response || !Array.isArray(response.records)) { callback('Invalid addon list.'); return; }
+          callback(null, response.records);
         });
-      }, failed);
+        return;
+      }
+      if (!/^[a-f0-9]{20}$/.test(code)) { callback('This code was created by the local transfer server and can only be redeemed on the same local server.'); return; }
+      function unsupported() { callback('This browser could not prepare AES-GCM decryption. The transfer code has not been redeemed.'); }
+      prepare(code, function (subtle, id, key) {
+        // Test the operations on this receiver before consuming the single-use record.
+        var iv = window.crypto.getRandomValues(new Uint8Array(12));
+        return subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, ascii('ok')).then(function (sample) {
+          return subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, sample);
+        }).then(function (sample) {
+          if (hex(new Uint8Array(sample)) !== '6f6b') { unsupported(); return; }
+          request({ action: 'consume', id: id }, function (error, response) {
+            if (error) { callback(error); return; }
+            if (!response || typeof response.iv !== 'string' || !/^[a-f0-9]{24}$/.test(response.iv) ||
+                typeof response.data !== 'string' || !/^(?:[a-f0-9]{2}){16,}$/.test(response.data)) {
+              callback('Transfer service returned an invalid encrypted record. Generate a fresh code on the sending device.'); return;
+            }
+            subtle.decrypt({ name: 'AES-GCM', iv: bytes(response.iv) }, key, bytes(response.data)).then(function (plain) {
+              var data = new Uint8Array(plain);
+              var encoded = '';
+              for (var i = 0; i < data.length; i++) encoded += String.fromCharCode(data[i]);
+              var records;
+              try { records = JSON.parse(decodeURIComponent(encoded)); }
+              catch (invalid) { callback('Decrypted transfer contains an invalid addon list.'); return; }
+              callback(null, records);
+            }, function () { callback('The browser could not decrypt the received record. Generate a fresh code on the sending device.'); });
+          });
+        });
+      }, unsupported);
     }
   };
 }(window.noldStream));

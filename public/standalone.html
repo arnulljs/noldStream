@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>noldStream playback diagnostic</title>
+<style>
+body{background:#111;color:#fff;font:20px Arial;margin:24px}button,a{display:inline-block;font:inherit;padding:12px;margin:4px;color:#fff;background:#353049;border:1px solid #777;border-radius:5px}button:focus,a:focus{outline:3px solid #fff}video{display:block;width:640px;max-width:100%;height:360px;background:#000}pre{white-space:pre-wrap;word-break:break-word;font:16px monospace}
+</style>
+</head>
+<body>
+<h1>noldStream playback diagnostic</h1>
+<p>Start with the original TV probe MP4. If the TV freezes, reopen this page to read the last saved step.</p>
+<button id="sample">Play original probe MP4</button>
+<button id="range">Check MP4 network</button>
+<button id="source" hidden>Play selected HLS source</button>
+<button id="reset">Clear saved diagnostic</button>
+<a href="/">Home</a>
+<video id="video" controls preload="none"></video>
+<p id="status" role="status">Ready</p>
+<pre id="report"></pre>
+<script>
+(function () {
+  var video = document.getElementById('video');
+  var status = document.getElementById('status');
+  var report = document.getElementById('report');
+  var source = document.getElementById('source');
+  var storage = 'noldStream.playbackDiagnostic';
+  var data = { stage: 'page loaded', events: [] };
+  var mediaURL = 'optional/hls-check/probe.mp4';
+  function save(stage) {
+    data.stage = stage;
+    data.readyState = video.readyState;
+    data.networkState = video.networkState;
+    data.currentTime = video.currentTime || 0;
+    data.error = video.error ? video.error.code : 0;
+    try { localStorage.setItem(storage, JSON.stringify(data)); } catch (ignored) {}
+    status.textContent = stage;
+    report.textContent = JSON.stringify(data, null, 2);
+  }
+  try {
+    var previous = localStorage.getItem(storage);
+    if (previous) {
+      data = JSON.parse(previous);
+      report.textContent = JSON.stringify(data, null, 2);
+      status.textContent = 'Previous run stopped at: ' + data.stage;
+    }
+  } catch (ignored) { save('local storage unavailable'); }
+  try {
+    var selected = sessionStorage.getItem('noldStream.standalone') || '';
+    sessionStorage.removeItem('noldStream.standalone');
+    if (selected.indexOf('/play/playlist.m3u8?kind=media&url=') === 0 && !location.search) {
+      mediaURL = selected;
+      source.hidden = false;
+    }
+  } catch (ignored) {}
+  function play() {
+    save('before setting video source');
+    video.src = mediaURL;
+    save('video source set');
+    try {
+      save('before play call');
+      var pending = video.play();
+      save('play call returned');
+      if (pending && typeof pending.then === 'function') pending.then(function () {
+        save('play promise resolved');
+      }, function (error) { save('play promise rejected: ' + error.name); });
+    } catch (error) { save('play call threw: ' + error.name); }
+  }
+  document.getElementById('sample').onclick = function () {
+    mediaURL = 'optional/hls-check/probe.mp4';
+    data.events = [];
+    play();
+  };
+  source.onclick = function () { play(); };
+  document.getElementById('range').onclick = function () {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'optional/hls-check/probe.mp4', true);
+    xhr.setRequestHeader('Range', 'bytes=0-1023');
+    xhr.timeout = 10000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        data.range = { status: xhr.status, bytes: xhr.responseText.length,
+          type: xhr.getResponseHeader('Content-Type'), range: xhr.getResponseHeader('Content-Range') };
+        save('range request completed');
+      }
+    };
+    xhr.onerror = function () { save('range request network error'); };
+    xhr.ontimeout = function () { save('range request timeout'); };
+    save('before range request');
+    xhr.send(null);
+  };
+  document.getElementById('reset').onclick = function () {
+    data = { stage: 'diagnostic cleared', events: [] };
+    try { localStorage.removeItem(storage); } catch (ignored) {}
+    video.pause();
+    video.removeAttribute('src');
+    report.textContent = '';
+    status.textContent = 'Ready';
+  };
+  var events = ['loadstart','loadedmetadata','canplay','playing','waiting','stalled','pause','ended','error'];
+  for (var i = 0; i < events.length; i++) video.addEventListener(events[i], function (event) {
+    data.events.push({ type: event.type, time: video.currentTime || 0,
+      width: video.videoWidth, height: video.videoHeight, code: video.error ? video.error.code : 0 });
+    if (data.events.length > 30) data.events.shift();
+    save('media event: ' + event.type);
+  });
+  document.getElementById('sample').focus();
+}());
+</script>
+</body>
+</html>

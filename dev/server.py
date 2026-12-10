@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
 import mimetypes
+import secrets
 from pathlib import Path
 import re
 import threading
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
 EVENTS = deque(maxlen=1000)
 CLIENTS = OrderedDict()
+TRANSFERS = {}
 LOCK = threading.Lock()
 
 
@@ -142,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
                 remaining -= len(block)
 
     def do_POST(self):
+        if urlsplit(self.path).path == "/.netlify/functions/addon-transfer":
+            return self.transfer_addons()
         if self.path != "/api/dev/events":
             return self.reply(404, {"error": "Unknown endpoint"})
         expected = "http://" + self.headers.get("Host", "")
@@ -185,6 +189,65 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             EVENTS.extend(records)
         return self.reply(200, {"accepted": len(records)})
+
+    def transfer_addons(self):
+        expected = "http://" + self.headers.get("Host", "")
+        now = time.time()
+        if (not self.host_allowed() or self.headers.get("Origin") not in {None, expected}
+                or self.headers.get_content_type() != "application/json"):
+            return self.reply(403, {"error": "Invalid transfer origin"})
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 65536:
+                raise ValueError()
+            data = json.loads(self.rfile.read(size))
+            action, key = data.get("action"), data.get("id")
+            if action == "create-local":
+                records = data.get("records")
+                if (not ipaddress.ip_address(self.client_address[0]).is_private
+                        or not isinstance(records, list) or len(records) > 100
+                        or len(json.dumps(records).encode("utf-8")) > 30000):
+                    raise ValueError()
+                code = secrets.token_hex(10)
+                transfer_id = hashlib.sha256(code.encode("ascii")).hexdigest()
+                with LOCK:
+                    TRANSFERS[transfer_id] = {"records": records, "expires": now + 300}
+                return self.reply(201, {"code": "-".join(code[i:i + 4] for i in range(0, 20, 4))})
+            if action == "consume-local":
+                code = data.get("code", "")
+                if (not ipaddress.ip_address(self.client_address[0]).is_private
+                        or not isinstance(code, str) or not re.fullmatch(r"[a-z0-9]{20}", code)):
+                    raise ValueError()
+                transfer_id = hashlib.sha256(code.encode("ascii")).hexdigest()
+                with LOCK:
+                    record = TRANSFERS.pop(transfer_id, None)
+                if not record or record["expires"] <= now or "records" not in record:
+                    return self.reply(404, {"error": "Transfer expired, missing, or already used"})
+                return self.reply(200, {"records": record["records"]})
+            if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key):
+                raise ValueError()
+        except (ValueError, TypeError, KeyError, RecursionError, TimeoutError):
+            return self.reply(400, {"error": "Invalid transfer request"})
+        with LOCK:
+            for transfer_id, record in list(TRANSFERS.items()):
+                if record["expires"] <= now:
+                    del TRANSFERS[transfer_id]
+            if action == "create":
+                iv, encrypted = data.get("iv"), data.get("data")
+                if (not isinstance(iv, str) or not re.fullmatch(r"[a-f0-9]{24}", iv)
+                        or not isinstance(encrypted, str)
+                        or not re.fullmatch(r"(?:[a-f0-9]{2}){16,}", encrypted)):
+                    return self.reply(400, {"error": "Invalid encrypted transfer"})
+                if key in TRANSFERS:
+                    return self.reply(409, {})
+                TRANSFERS[key] = {"iv": iv, "data": encrypted, "expires": now + 300}
+                return self.reply(201, {})
+            if action != "consume":
+                return self.reply(400, {"error": "Invalid transfer action"})
+            record = TRANSFERS.pop(key, None)
+        if not record:
+            return self.reply(404, {"error": "Transfer expired, missing, or already used"})
+        return self.reply(200, {"iv": record["iv"], "data": record["data"]})
 
 
 def main():

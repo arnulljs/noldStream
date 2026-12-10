@@ -130,13 +130,17 @@
     return '';
   }
 
-  app.transportStream = function (video, url, ready, error, stats, trace) {
+  app.transportStream = function (video, url, ready, error, stats, trace, segments, stage) {
+    function note(value) { if (stage) stage(value); }
+    note('constructing MediaSource');
     var media = new MediaSource();
+    note('creating MediaSource URL');
     var objectURL = window.URL.createObjectURL(media);
     var remux = new window.muxjs.Transmuxer();
     var buffer;
     var xhr;
     var timeout;
+    var part = 0;
     var offset = 0;
     var finished = false;
     var closed = false;
@@ -173,7 +177,7 @@
       if (closed) return;
       stop();
       video.removeAttribute('src');
-      video.load();
+      if (!segments) video.load();
       error(message);
     }
     function bufferError() { fail('Conversion failed while generating or appending fragmented MP4.'); }
@@ -196,6 +200,7 @@
           return;
         }
         try {
+          note('creating SourceBuffer');
           buffer = media.addSourceBuffer(mime);
           buffer.addEventListener('updateend', updated);
           buffer.addEventListener('error', bufferError);
@@ -237,13 +242,14 @@
       if (pendingBytes > maxPending) fail('No usable MPEG-TS keyframe boundary was found within the buffer limit.');
     }
     function read() {
+      note('requesting media bytes');
       var request = new XMLHttpRequest();
       xhr = request;
       if (stats) stats.requests++;
-      app.readMediaRange(request, url, offset, chunkSize, 12000, function (code, status, bytes, contentRange) {
+      app.readMediaRange(request, segments ? segments[part] : url, offset, chunkSize, 12000, function (code, status, bytes, contentRange) {
         if (closed || xhr !== request) return;
         xhr = null;
-        if (status === 416 && offset) {
+        if (!segments && status === 416 && offset) {
           if (contentRange && contentRange !== 'bytes */' + offset) {
             fail('The video host reported an invalid end of the byte range.');
             return;
@@ -278,7 +284,19 @@
         }
         try {
           var began = stats && Date.now();
-          consume(bytes, firstByte);
+          if (segments) {
+            if (bytes.length % 188 || !range || range[3] === '*' || Number(range[3]) > maxPending) {
+              fail('HLS compatibility needs packet-aligned segments up to 8 MiB with a known length.');
+              return;
+            }
+            remux.push(bytes);
+            if (finished) {
+              remux.flush();
+              part++;
+              offset = 0;
+              finished = part === segments.length;
+            }
+          } else consume(bytes, firstByte);
           if (stats) stats.processingMs += Date.now() - began;
         } catch (exception) { bufferError(); return; }
         pump();
@@ -289,6 +307,7 @@
       if (closed || media.readyState !== 'open' || xhr || (buffer && buffer.updating)) return;
       try {
         if (queue.length) {
+          note('appending fragment');
           buffer.appendBuffer(queue.shift());
           return;
         }
@@ -314,7 +333,9 @@
     media.addEventListener('sourceopen', pump);
     video.addEventListener('timeupdate', pump);
     timeout = setTimeout(function () { fail('The transport-stream fallback did not start in time.'); }, 25000);
+    note('attaching MediaSource URL');
     video.src = objectURL;
+    note('MediaSource URL attached');
     return stop;
   };
 }(window.noldStream));

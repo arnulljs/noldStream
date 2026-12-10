@@ -37,8 +37,21 @@
       }));
     });
   };
+  function hostedRelay(kind, url) {
+    if (location.hostname !== 'noldstream.netlify.app' || !url) return url;
+    var origin = kind === 'artwork' ? 'https://images.metahub.space' : 'https://addon.notorrent2.workers.dev';
+    if (url.indexOf(origin + '/') !== 0 || /[?#]/.test(url)) return url;
+    var path = url.slice(origin.length);
+    if (kind === 'addon') {
+      return '/.netlify/functions/provider-relay?kind=addon&path=' + encodeURIComponent(path);
+    }
+    if (kind === 'artwork' && !/^\/(poster|background|logo)\/(small|medium|large|original)\/tt[0-9]+\/img$/.test(path)) return url;
+    return '/.netlify/functions/provider-relay?kind=' + kind + '&path=' + encodeURIComponent(path);
+  }
+  api.artworkURL = function (url) { return hostedRelay('artwork', url); };
   api.request = function (url, callback, context) {
-    var xhr = new XMLHttpRequest();
+    var xhr;
+    var requestURL = hostedRelay('addon', url);
     var timer;
     var started = new Date().getTime();
     function finish(error, data) {
@@ -62,10 +75,11 @@
       clearTimeout(timer);
       try { xhr.abort(); } catch (error) { /* Already closed. */ }
     }
-    try {
-      xhr.open('GET', url, true);
+    function start(target) {
+      xhr = new XMLHttpRequest();
+      xhr.open('GET', target, true);
       xhr.onreadystatechange = function () {
-        if (xhr.readyState !== 4 || !callback) return;
+        if (!callback || xhr.readyState !== 4) return;
         if (xhr.status !== 200) {
           finish(xhr.status ? 'HTTP ' + xhr.status : 'Network or CORS failure');
           return;
@@ -77,12 +91,16 @@
         } catch (error) { finish('Invalid or oversized JSON response'); return; }
         finish(null, result);
       };
-      timer = setTimeout(function () {
-        finish('Request timed out');
-        cancel();
-      }, 10000);
+      xhr.onerror = function () {
+        if (this === xhr) finish('No HTTP status visible (TLS, network or CORS).');
+      };
       xhr.send(null);
-    } catch (error) {
+    }
+    timer = setTimeout(function () {
+      finish('Request timed out');
+      cancel();
+    }, 10000);
+    try { start(requestURL); } catch (error) {
       setTimeout(function () { finish('Request could not be sent'); }, 0);
     }
     return cancel;
